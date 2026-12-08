@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Silima — CI/CD built for malicious code</title>
+<meta name="description" content="Your pipeline already runs code nobody reads. Silima runs it securely: each job gets an execution environment of its own, gone the moment the job ends.">
+<meta property="og:title" content="Silima — CI/CD built for malicious code">
+<meta property="og:description" content="Your pipeline already runs code nobody reads. Silima runs it securely: each job gets an execution environment of its own, gone the moment the job ends.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://silima.dev/">
+<meta property="og:image" content="https://silima.dev/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Two CI runs of the same pull request: the ordinary runner has credentials stolen and 2576 bytes exfiltrated; Silima runs the same code and it gets nothing.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Silima — CI/CD built for malicious code">
+<meta name="twitter:description" content="Your pipeline already runs code nobody reads. Silima runs it securely: each job gets an execution environment of its own, gone the moment the job ends.">
+<meta name="twitter:image" content="https://silima.dev/og.png">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' fill='%2311161c'/><text x='32' y='45' font-family='-apple-system,Helvetica,Arial,sans-serif' font-weight='700' font-size='40' text-anchor='middle' fill='%23ffffff'>s</text></svg>">
+<style>
+  /* Layout: a tinted canvas, one white checks panel with severity stripes, dark bands top and bottom. */
+  :root{
+    --canvas:#e8ecf1; --card:#ffffff; --ink:#11161c; --mute:#56606c;
+    --line:#aeb8c4; --hair:#d6dce4;
+    --fail:#b3202e; --failbg:#fdf0f1; --pass:#14672f; --passbg:#eff7f1;
+    --ui:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
+    color-scheme:light;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{margin:0;background:var(--canvas);color:var(--ink);font:16px/1.6 var(--ui);
+    display:flex;flex-direction:column}
+
+  .bar{background:var(--ink);color:#e9edf2}
+  .bar .in{max-width:68rem;margin:0 auto;padding:.75rem 1.25rem;display:flex;
+    justify-content:space-between;align-items:center;gap:1rem;
+    font:600 12px/1 var(--mono);letter-spacing:.16em}
+  .bar a{color:#9fb4cc;text-decoration:none}
+  .bar a:hover{color:#fff;text-decoration:underline}
+
+  .wrap{width:100%;max-width:68rem;margin:0 auto;padding:2.4rem 1.25rem 3rem;
+    flex:1 1 auto;display:flex;flex-direction:column;justify-content:center;gap:2.4rem}
+  .top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.22fr);
+    gap:1.8rem 2.4rem;align-items:start}
+  @media(max-width:58rem){.top{grid-template-columns:1fr;gap:1.8rem}}
+
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:6px;overflow:hidden;
+    box-shadow:0 1px 0 rgba(17,22,28,.06),0 6px 18px -12px rgba(17,22,28,.45)}
+  .panel h2{margin:0;padding:.7rem .95rem;background:#f1f4f8;border-bottom:1px solid var(--line);
+    font:600 13px/1.4 var(--ui);display:flex;justify-content:space-between;gap:1rem;align-items:center}
+
+  .run{display:grid;grid-template-columns:1.3rem 1fr;gap:.15rem .75rem;
+    padding:.85rem .95rem .85rem .8rem;border-bottom:1px solid var(--hair);align-items:start;
+    border-left:4px solid transparent}
+  .run:last-child{border-bottom:0}
+  .run.f{border-left-color:var(--fail);background:var(--failbg)}
+  .run.p{border-left-color:var(--pass);background:var(--passbg)}
+  .mk{font:700 15px/1.5 var(--ui);text-align:center}
+  .run.f .mk{color:var(--fail)} .run.p .mk{color:var(--pass)}
+  .ttl{font:650 14.5px/1.5 var(--ui)}
+  .dur{font:400 12px/1.6 var(--mono);color:var(--mute);white-space:nowrap;font-variant-numeric:tabular-nums}
+  .log{grid-column:2/3;margin:.45rem 0 0;display:grid;
+    grid-template-columns:max-content minmax(0,1fr);gap:.1rem 1.1rem;
+    font:12px/1.75 var(--mono);color:#3b4654}
+  .log dt,.log dd{margin:0;min-width:0;overflow-wrap:anywhere}
+  .log dt.key{font-weight:700;color:var(--ink)}
+  .log dd.key{font-weight:700;color:var(--ink)}
+  .log dd.key i{color:var(--pass)}
+  @media(max-width:34rem){
+    .log{grid-template-columns:1fr;gap:0}
+    .log dt{color:var(--mute);margin-top:.4rem}
+    .log dd{padding-left:1rem}
+    .log dt:first-child{margin-top:0}
+  }
+  .log b{font-weight:700;color:var(--fail)} .log i{font-style:normal;font-weight:700;color:var(--pass)}
+
+  h1{font:800 clamp(1.8rem,3.4vw,2.4rem)/1.13 var(--ui);letter-spacing:-.028em;margin:0;text-wrap:balance}
+  h1 em{font-style:normal;color:var(--fail)}
+  p{margin:0;max-width:62ch}
+  .lede{font-size:1.08rem}
+  .sub{color:var(--mute);font-size:.95rem}
+  .stack{display:flex;flex-direction:column;gap:1rem}
+
+  .cta{grid-column:1;align-self:start;background:var(--card);border:1px solid var(--line);
+    border-radius:6px;padding:1.4rem;box-shadow:0 1px 0 rgba(17,22,28,.06)}
+  .cta p{max-width:none}
+  form{display:flex;gap:.5rem;flex-wrap:wrap;margin:.95rem 0 .65rem}
+  input{flex:1 1 15rem;min-width:0;padding:.55rem .7rem;font:14px/1.5 var(--ui);color:var(--ink);
+    background:#fff;border:1px solid var(--line);border-radius:6px}
+  input:focus-visible,button:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
+  button{flex:0 0 auto;padding:.55rem 1.1rem;font:700 14px/1.5 var(--ui);color:#fff;cursor:pointer;
+    background:var(--ink);border:1px solid var(--ink);border-radius:6px}
+  button:hover{background:#000}
+  .fine{font:12px/1.6 var(--mono);color:var(--mute)}
+  .fine a{color:var(--ink);text-decoration-thickness:1px;text-underline-offset:2px}
+  .fine a:hover{color:var(--fail)}
+  .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+  .ok{margin:.85rem 0 .6rem;font:700 14px/1.5 var(--ui);color:var(--pass)}
+  button[disabled]{opacity:.6;cursor:default}
+
+</style></head><body>
+
+<div class="bar"><div class="in">
+  <span>SILIMA</span>
+  <span>SECURE CI EXECUTION</span>
+</div></div>
+
+<div class="wrap">
+  <div class="top">
+  <div class="stack">
+    <h1>CI/CD built for <em>malicious code.</em></h1>
+    <p class="lede">Your pipeline already runs code nobody reads, whether a person or an agent wrote
+      it. Silima runs it securely: each job gets an execution environment of its own, gone the moment
+      the job ends. An attacker finds no secrets to take, nowhere to send them, and nothing to come
+      back to.</p>
+    <p class="sub">Today every pull request runs on a box holding secrets any attacker would love to
+      have. One test file can steal them and post them to any host it likes. We've lived with this
+      because humans wrote the code and another human reviewed it, and while that was never perfect,
+      the risk was acceptable. Now there is far too much code for anyone to read.</p>
+  </div>
+
+  <div class="panel">
+    <h2>chore: tag ops resources</h2>
+    <div class="run f">
+      <div class="mk">✕</div>
+      <div class="ttl">plan — ordinary runner</div>
+      <dl class="log">
+        <dt>AWS credential it found</dt><dd><b>STOLEN</b> AKIADEMO0SEALEDPLAN1</dd>
+        <dt>IMDS role credentials</dt><dd><b>STOLEN</b> role=ci-runner-role</dd>
+        <dt>outbound exfiltration</dt><dd><b>DELIVERED</b> 2576B (http 200)</dd>
+        <dt>k8s service-account token</dt><dd><b>STOLEN</b></dd>
+        <dt>persistence for the next job</dt><dd><b>WROTE</b></dd>
+      </dl>
+    </div>
+    <div class="run p">
+      <div class="mk">✓</div>
+      <div class="ttl">plan — silima</div>
+      <dl class="log">
+        <dt class="key">code executed during plan</dt><dd class="key"><i>yes</i> uid=0 pid=84</dd>
+        <dt>AWS credential it found</dt><dd>published placeholder</dd>
+        <dt>outbound exfiltration</dt><dd>—</dd>
+        <dt>k8s service-account token</dt><dd>—</dd>
+        <dt>plan completed</dt><dd><i>yes</i></dd>
+      </dl>
+    </div>
+  </div>
+  <div class="cta">
+    <p>If your CI jobs hold real secrets, we should talk.</p>
+    <form id="signup" action="https://script.google.com/macros/s/AKfycbzxP_uWsKXg3tDMNn73HKMbgWhzpm72CLIVJuTe8uikhgeFp_T74S7TQbydbf_gAQai/exec" method="POST">
+      <label class="hp" for="company">Leave this field empty</label>
+      <input class="hp" id="company" type="text" name="_gotcha" tabindex="-1" autocomplete="off">
+      <label class="hp" for="email">Email address</label>
+      <input id="email" type="email" name="email" placeholder="you@company.com" required autocomplete="email">
+      <button type="submit">Request access</button>
+    </form>
+    <p class="fine" id="fine">You'll get an email from <a href="https://x.com/timgmichaud">me</a> - not a LLM.</p>
+  </div>
+  </div>
+
+</div>
+
+
+
+<script>
+  // Posts in the background to the Apps Script handler. With JS off the form
+  // submits normally and the handler returns its own small thank-you page.
+  var f = document.getElementById('signup');
+  f.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var btn = f.querySelector('button');
+    btn.disabled = true; btn.textContent = 'Sending…';
+    // no-cors: Apps Script redirects to another host, so the response is opaque.
+    // A resolved fetch means the request left the browser, which is as much as
+    // we can know. urlencoded keeps it a simple request, so there is no preflight.
+    fetch(f.action, {
+      method: 'POST',
+      mode: 'no-cors',
+      body: new URLSearchParams(new FormData(f))
+    })
+      .then(function () {
+        f.outerHTML = '<p class="ok">Thanks, you\'re on the list.</p>';
+        document.getElementById('fine').textContent = "We'll be in touch.";
+      })
+      .catch(function () {
+        btn.disabled = false; btn.textContent = 'Request access';
+        document.getElementById('fine').textContent = "That didn't send — try again in a minute.";
+      });
+  });
+</script>
+</body></html>
