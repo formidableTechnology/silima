@@ -77,3 +77,19 @@ yet and you lose both.
 
 GitHub writes the `CNAME` file into the repo itself at step 5. Don't commit one by
 hand beforehand.
+
+## 4. Domain verification
+
+`silima.dev` is a **verified** domain on the `formidableTechnology` account
+(Settings > Pages > Verified domains), so no other GitHub user can attach it to
+their own Pages site. Without this, deleting or renaming this repo while DNS
+still points at `185.199.x` would leave the domain claimable by anyone.
+
+That rests on a TXT record at Squarespace:
+
+```
+_github-pages-challenge-formidableTechnology   TXT   924536b5eed8e0cc410a0948f08e30
+```
+
+**Leave it there.** Removing it drops the domain back to unverified. Verification
+covers immediate subdomains too.
