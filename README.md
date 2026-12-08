@@ -53,18 +53,13 @@ The page shows success as soon as the request leaves the browser, because Apps
 Script redirects through another host and the response cannot be read
 cross-origin. The sheet is the source of truth.
 
-## 2. Publish
+## 2. Published
 
-GitHub Pages will not serve a **private** repo on a free account, so the repo has
-to be public before Pages appears in Settings.
+Live at <https://formidabletechnology.github.io/silima/>, from `main` / `root`
+of the public repo `formidableTechnology/silima`. GitHub Pages will not serve a
+private repo on a free account, which is why this one is public.
 
-```sh
-gh repo create silima --private --source=. --push   # review it first if you like
-gh repo edit --visibility public --accept-visibility-change-consequences
-```
-
-Then Settings > Pages > Source: Deploy from a branch > `main` / `/ (root)`.
-Live at `https://formidabletechnology.github.io/silima/`.
+To update the page: edit `index.html`, commit, push. The build takes a minute.
 
 ## 3. Point silima.dev at it
 
