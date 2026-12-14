@@ -2,9 +2,12 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Silima — CI/CD built for malicious code</title>
-<meta name="description" content="Your pipeline already runs code nobody reads. Silima runs it securely: each job gets an execution environment of its own, gone the moment the job ends.">
+<meta name="description" content="Silima is a CI runner that gives each job an execution environment of its own — no credentials to steal, gone the moment the job ends.">
+<link rel="canonical" href="https://silima.dev/">
+<meta property="og:site_name" content="Silima">
+<meta property="og:locale" content="en_US">
 <meta property="og:title" content="Silima — CI/CD built for malicious code">
-<meta property="og:description" content="Your pipeline already runs code nobody reads. Silima runs it securely: each job gets an execution environment of its own, gone the moment the job ends.">
+<meta property="og:description" content="Silima is a CI runner that gives each job an execution environment of its own — no credentials to steal, gone the moment the job ends.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://silima.dev/">
 <meta property="og:image" content="https://silima.dev/og.png">
@@ -13,30 +16,59 @@
 <meta property="og:image:alt" content="Two CI runs of the same pull request: the ordinary runner has credentials stolen and 2576 bytes exfiltrated; Silima runs the same code and it gets nothing.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Silima — CI/CD built for malicious code">
-<meta name="twitter:description" content="Your pipeline already runs code nobody reads. Silima runs it securely: each job gets an execution environment of its own, gone the moment the job ends.">
+<meta name="twitter:description" content="Silima is a CI runner that gives each job an execution environment of its own — no credentials to steal, gone the moment the job ends.">
 <meta name="twitter:image" content="https://silima.dev/og.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://silima.dev/#org",
+      "name": "Silima",
+      "url": "https://silima.dev/",
+      "description": "Silima is a CI runner that gives each job an execution environment of its own — no credentials to steal, gone the moment the job ends.",
+      "sameAs": [
+        "https://x.com/timgmichaud"
+      ],
+      "founder": {
+        "@type": "Person",
+        "name": "Tim Michaud",
+        "url": "https://x.com/timgmichaud"
+      }
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://silima.dev/#site",
+      "name": "Silima",
+      "url": "https://silima.dev/",
+      "inLanguage": "en",
+      "publisher": {
+        "@id": "https://silima.dev/#org"
+      }
+    },
+    {
+      "@type": "SoftwareApplication",
+      "name": "Silima",
+      "applicationCategory": "DeveloperApplication",
+      "operatingSystem": "Linux",
+      "url": "https://silima.dev/",
+      "publisher": {
+        "@id": "https://silima.dev/#org"
+      },
+      "description": "CI/CD execution that runs each job in an isolated environment holding no credentials and no persistent state, discarded when the job ends."
+    }
+  ]
+}
+</script>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' fill='%2311161c'/><text x='32' y='45' font-family='-apple-system,Helvetica,Arial,sans-serif' font-weight='700' font-size='40' text-anchor='middle' fill='%23ffffff'>s</text></svg>">
+<link rel="stylesheet" href="/tokens.css">
 <style>
   /* Layout: a tinted canvas, one white checks panel with severity stripes, dark bands top and bottom. */
-  :root{
-    --canvas:#e8ecf1; --card:#ffffff; --ink:#11161c; --mute:#56606c;
-    --line:#aeb8c4; --hair:#d6dce4;
-    --fail:#b3202e; --failbg:#fdf0f1; --pass:#14672f; --passbg:#eff7f1;
-    --ui:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
-    --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
-    color-scheme:light;
-  }
-  *{box-sizing:border-box}
   html,body{height:100%}
   body{margin:0;background:var(--canvas);color:var(--ink);font:16px/1.6 var(--ui);
     display:flex;flex-direction:column}
 
-  .bar{background:var(--ink);color:#e9edf2}
-  .bar .in{max-width:68rem;margin:0 auto;padding:.75rem 1.25rem;display:flex;
-    justify-content:space-between;align-items:center;gap:1rem;
-    font:600 12px/1 var(--mono);letter-spacing:.16em}
-  .bar a{color:#9fb4cc;text-decoration:none}
-  .bar a:hover{color:#fff;text-decoration:underline}
 
   .wrap{width:100%;max-width:68rem;margin:0 auto;padding:2.4rem 1.25rem 3rem;
     flex:1 1 auto;display:flex;flex-direction:column;justify-content:center;gap:2.4rem}
@@ -46,7 +78,7 @@
 
   .panel{background:var(--card);border:1px solid var(--line);border-radius:6px;overflow:hidden;
     box-shadow:0 1px 0 rgba(17,22,28,.06),0 6px 18px -12px rgba(17,22,28,.45)}
-  .panel h2{margin:0;padding:.7rem .95rem;background:#f1f4f8;border-bottom:1px solid var(--line);
+  .panel .head{margin:0;padding:.7rem .95rem;background:var(--tint);border-bottom:1px solid var(--line);
     font:600 13px/1.4 var(--ui);display:flex;justify-content:space-between;gap:1rem;align-items:center}
 
   .run{display:grid;grid-template-columns:1.3rem 1fr;gap:.15rem .75rem;
@@ -101,8 +133,7 @@
 </style></head><body>
 
 <div class="bar"><div class="in">
-  <span>SILIMA</span>
-  <span>SECURE CI EXECUTION</span>
+  <div class="brand"><span class="mark">SILIMA</span><span class="tag">SECURE CI EXECUTION</span></div>
 </div></div>
 
 <div class="wrap">
@@ -110,8 +141,8 @@
   <div class="stack">
     <h1>CI/CD built for <em>malicious code.</em></h1>
     <p class="lede">Your pipeline already runs code nobody reads, whether a person or an agent wrote
-      it. Silima runs it securely: each job gets an execution environment of its own, gone the moment
-      the job ends. An attacker finds no secrets to take, nowhere to send them, and nothing to come
+      it. Silima is a CI runner that gives each job an execution environment of
+      its own, holding no credentials and gone the moment the job ends. An attacker finds no secrets to take, nowhere to send them, and nothing to come
       back to.</p>
     <p class="sub">Today every pull request runs on a box holding secrets any attacker would love to
       have. One test file can steal them and post them to any host it likes. We've lived with this
@@ -120,7 +151,7 @@
   </div>
 
   <div class="panel">
-    <h2>chore: tag ops resources</h2>
+    <div class="head">chore: tag ops resources</div>
     <div class="run f">
       <div class="mk">✕</div>
       <div class="ttl">plan — ordinary runner</div>
