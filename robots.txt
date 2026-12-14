@@ -1,0 +1,17 @@
+# https://silima.dev/robots.txt
+
+User-agent: *
+Allow: /
+
+# Assistant retrieval crawlers are allowed by the rule above. They fetch a page
+# when answering a question, which is how Silima gets cited: OAI-SearchBot,
+# ChatGPT-User, PerplexityBot, ClaudeBot.
+
+# Training-corpus crawlers are a separate choice, also allowed by the rule
+# above. To opt out of training while staying citable in answers, uncomment:
+# User-agent: GPTBot
+# Disallow: /
+# User-agent: Google-Extended
+# Disallow: /
+
+Sitemap: https://silima.dev/sitemap.xml
